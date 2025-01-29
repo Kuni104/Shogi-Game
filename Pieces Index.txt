@@ -1,0 +1,23 @@
+Gote: (Similar to black in chess)
+
+-1: Fuhyo (Pawn)/ -11: Tokin (Promoted Pawn)
+-2: Kyosha (Lance)/ -12: Promoted Lance
+-3: Keima (Knight)/ -13: Promoted Keima
+-4: Ginsho (Silver General)/ -14: Promoted Silver General
+-5: Kinsho (Gold General)
+-6: Kakugyo (Bishop)/ - 16: Ryuma (Promoted Bishop)
+-7: Hisha (Rook)/ -17: Ryuo (Promoted Rook)
+-8: Gyokusho (King)
+--------------------------------------------------------------------
+Sente: (Similar to white in Chess)
+
+1: Fuhyo (Pawn)/ 11: Tokin (Promoted Pawn)
+2: Kyosha (Lance)/ 12: Narikyo (Promoted Lance)
+3: Keima (Knight)/ 13: Narikei (Promoted Keima)
+4: Ginsho (Silver General)/ 14: Narigin (Promoted Silver General)
+5: Kinsho (Gold General)
+6: Kakugyo (Bishop)/  16: Ryuma (Promoted Bishop)
+7: Hisha (Rook)/ 17: Ryuo (Promoted Rook)
+8: Osho (King)
+
+0: empty

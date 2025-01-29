@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3 uid="uid://x2jr5xyfn7m4"]
+
+[ext_resource type="PackedScene" uid="uid://c1o2vecc4dj1g" path="res://scenes/board.tscn" id="1_401yc"]
+
+[node name="Main" type="Node2D"]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Board" parent="." instance=ExtResource("1_401yc")]
+
+[node name="Camera2D" type="Camera2D" parent="Board"]
