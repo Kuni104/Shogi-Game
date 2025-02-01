@@ -1,7 +1,7 @@
 extends Sprite2D
 
 
-const BOARD_SIZE = 9
+const BOARD_SIZE = 23
 const CELL_WIDTH = 72
 #const CELL_WIDTHP = 72
 
@@ -59,18 +59,42 @@ var enemy_pos = []
 var turn_sprite_pos = Vector2(-413,269)
 
 func _ready() -> void:
-	board.append([2,3,4,5,8,5,4,3,2])
-	board.append([0,6,0,0,0,0,0,7,0])
-	board.append([1,1,1,1,1,1,1,1,1])
-	board.append([0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0])
-	board.append([-1,-1,-1,-1,-1,-1,-1,-1,-1,])
-	board.append([0,-7,0,0,0,0,0,-6,0])
-	board.append([-2,-3,-4,-5,-8,-5,-4,-3,-2])
+	board.append([0,0,0,0,0,0,0,2,3,4,5,8,5,4,3,2,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,6,0,0,0,0,0,7,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,-7,0,0,0,0,0,-6,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,-2,-3,-4,-5,-8,-5,-4,-3,-2,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	
+	#board.append([2,3,4,5,8,5,4,3,2])
+	#board.append([0,6,0,0,0,0,0,7,0,])
+	#board.append([1,1,1,1,1,1,1,1,1])
+	#board.append([0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0])
+	#board.append([-1,-1,-1,-1,-1,-1,-1,-1,-1])
+	#board.append([0,-7,0,0,0,0,0,-6,0])
+	#board.append([-2,-3,-4,-5,-8,-5,-4,-3,-2])
 	
 	display_board()
-
+	
 func _on_timer_timeout() -> void:
 	get_tree().reload_current_scene()
 
@@ -80,31 +104,64 @@ func _input(event: InputEvent) -> void:
 	
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			if is_mouse_out(): 
+			var checkMousePos = mouse_pos()
+			if checkMousePos == "isOut": 
 				return
-			
-			var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
-			var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
-			
-			match xCord:
-				9: xCord = 8
-				-1: xCord = 0
-			match yCord:
-				9: yCord = 8
-				-1: yCord = 0
-			
-			if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
-				selected_piece = Vector2(yCord,xCord)
-				show_options()
-				state = true
-			elif state: 
-				set_move(yCord,xCord)
+			elif checkMousePos == "senteBoard":
+				print("Sente Board")
+				
+				var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
+				var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
+				
+				print(str(yCord) + ", " + str(xCord))
+				
+				if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+					selected_piece = Vector2(yCord,xCord)
+					print("Selected Piece Index: " + str(board[yCord][xCord]))
+					show_drop_options()
+					state = true
+				elif state: 
+					set_move(yCord,xCord)
+				
+			elif checkMousePos == "goteBoard":
+				print("Gote Board")
+				
+				var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
+				var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
+				
+				print(str(yCord) + ", " + str(xCord))
+				
+				if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+					selected_piece = Vector2(yCord,xCord)
+					print("Selected Piece Index: " + str(board[yCord][xCord]))
+					show_drop_options()
+					state = true
+				elif state: 
+					set_move(yCord,xCord)
+				
+			elif checkMousePos == "mainBoard":
+				
+				var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
+				var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
+				
+				print(str(yCord) + ", " + str(xCord))
+				
+				if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+					selected_piece = Vector2(yCord,xCord)
+					show_options()
+					state = true
+				elif state: 
+					set_move(yCord,xCord)
 
-func is_mouse_out():
-	if get_global_mouse_position().x > 650 || get_global_mouse_position().x < 0 || get_global_mouse_position().y > 0 || get_global_mouse_position().y < -650:
-		return true
-	else: 
-		return false
+func mouse_pos():
+	if get_global_mouse_position().x < 1153 && get_global_mouse_position().x > 505 && get_global_mouse_position().y < 0 && get_global_mouse_position().y > -650:
+		return "mainBoard"
+	elif get_global_mouse_position().x > 1225 && get_global_mouse_position().x < 1657 && get_global_mouse_position().y < 0 && get_global_mouse_position().y > -217:
+		return "senteBoard"
+	elif get_global_mouse_position().x > 0 && get_global_mouse_position().x < 433 && get_global_mouse_position().y < -432 && get_global_mouse_position().y > -650:
+		return "goteBoard"
+	else:
+		return "isOut"
 
 func display_board():
 	for child in pieces.get_children():
@@ -117,7 +174,6 @@ func display_board():
 			#holder.global_position = Vector2(j * CELL_WIDTHP - (CELL_WIDTHP*4), -i * CELL_WIDTHP + (CELL_WIDTHP*4))
 			@warning_ignore("integer_division")
 			holder.global_position = Vector2(j * CELL_WIDTH + (CELL_WIDTH/2 + 1), -i * CELL_WIDTH - (CELL_WIDTH/2 + 1))
-			
 			match board[i][j]:
 				1: holder.texture = HO_HEI_FU_64       # Pawn
 				11: holder.texture = TO_KIN_64         # Promoted Pawn
@@ -156,12 +212,19 @@ func display_board():
 		turn.position = Vector2(-413 + 835,269 - 535)
 		turn.texture = GOTE_TURN
 
-
 func show_options():
 	moves = get_moves()
 	if moves == []:
 		state = false
 		return
+	show_dots()
+
+func show_drop_options():
+	moves = get_drop_moves()
+	if moves == []:
+		state = false
+		return
+	enemy_pos.clear()
 	show_dots()
 
 func show_dots():
@@ -175,6 +238,7 @@ func show_dots():
 		var dotPos = Vector2(i.y * CELL_WIDTH + (CELL_WIDTH/2 + 1), -i.x * CELL_WIDTH - (CELL_WIDTH/2 + 1))
 		
 		if !enemy_pos.is_empty():
+			
 			var cordX = snapped(dotPos.x, 0) / CELL_WIDTH
 			var cordY = abs(snapped(dotPos.y, 0)) / CELL_WIDTH
 			
@@ -272,8 +336,12 @@ func set_move(yCord, xCord):
 					print("Gote Win!")
 					timer.start()
 			
+			var taken_piece_index = board[yCord][xCord]
 			board[yCord][xCord] = targetPieceIndex
 			board[selected_piece.x][selected_piece.y] = 0
+			
+			display_taken_piece(taken_piece_index)
+			
 			sente = !sente
 			display_board()
 			break
@@ -283,6 +351,41 @@ func set_move(yCord, xCord):
 		selected_piece = Vector2(yCord, xCord)
 		show_options()
 		state = true
+
+func display_taken_piece(taken_piece_index):
+	
+	if taken_piece_index > 10 || taken_piece_index <-10:
+		taken_piece_index = taken_piece_index / (-11)
+	else:
+		taken_piece_index = -1 * taken_piece_index
+	
+	if !taken_piece_index == 0:
+		if sente:
+			
+			var isDisplay = false
+			
+			for i in range (2, -1, -1):
+				for j in range(17,23):
+					if board[i][j] == 0:
+						board[i][j] = taken_piece_index
+						isDisplay = true
+						
+					if isDisplay: break
+					
+				if isDisplay: break
+		else:
+			
+			var isDisplay = false
+			
+			for i in range (6, 9):
+				for j in range(5, -1, -1):
+					if board[i][j] == 0:
+						board[i][j] = taken_piece_index
+						isDisplay = true
+						
+					if isDisplay: break
+					
+				if isDisplay: break
 
 @warning_ignore("unused_parameter")
 func sente_promoted_condition(i, pieceIndex, yCord, xCord):
@@ -312,6 +415,75 @@ func gote_promoted_condition(i, pieceIndex:int, yCord, xCord):
 			-3: pieceIndex = -33
 
 	return pieceIndex
+
+func is_valid_postion(pos: Vector2):
+	print(pos)
+	if pos.x >= 0 && pos.x < 9 && pos.y >= 7 && pos.y < 16:
+		return true
+	else:
+		return false
+
+func is_empty(pos: Vector2):
+	if board[pos.x][pos.y] == 0:
+		return true
+	else:
+		return false
+
+func is_enemy(pos: Vector2):
+	if sente && board[pos.x][pos.y] < 0 || !sente && board[pos.x][pos.y] > 0:
+		enemy_pos.append(pos)
+		return true
+	else:
+		return false
+
+func get_drop_moves():
+	var _moves = []
+	var selectedPieceIndex = board[selected_piece.x][selected_piece.y]
+	var columns_has_fuhyo = []
+	var unavailDropKyoshaZone
+	var unavailDropKeimaZone = []
+	
+	var fuhyoIndex
+	var kyoshaIndex
+	var keimaIndex
+	
+	if sente:
+		fuhyoIndex = 1
+		kyoshaIndex = 2
+		keimaIndex = 3
+		unavailDropKyoshaZone = 8
+		unavailDropKeimaZone.append(7)
+		unavailDropKeimaZone.append(8)
+	else:
+		fuhyoIndex = -1
+		kyoshaIndex = -2
+		keimaIndex = -3
+		unavailDropKyoshaZone = 0
+		unavailDropKeimaZone.append(1)
+		unavailDropKeimaZone.append(0)
+	
+	for i in range(0,9):
+		for j in range(7,16):
+			if board[i][j] == fuhyoIndex:
+				columns_has_fuhyo.append(j)
+
+	for i in range(0,9):
+		for j in range(7,16):
+			if board[i][j] == 0:
+				if selectedPieceIndex == fuhyoIndex:
+					if !columns_has_fuhyo.has(j):
+						_moves.append(Vector2(i,j))
+				elif selectedPieceIndex == kyoshaIndex:
+					if i != unavailDropKyoshaZone:
+						_moves.append(Vector2(i,j))
+				elif selectedPieceIndex == keimaIndex:
+					if i != unavailDropKeimaZone[0] && i != unavailDropKeimaZone[1]:
+						_moves.append(Vector2(i,j))
+				else:
+					_moves.append(Vector2(i,j))
+
+	return _moves
+
 
 func get_fuhyo_moves():
 	var _moves = []
@@ -400,7 +572,6 @@ func get_rev_keima_moves():
 				_moves.append(pos)
 	
 	return _moves
-
 
 func get_ginsho_moves():
 	var _moves = []
@@ -504,7 +675,6 @@ func get_ryuou_moves():
 	
 	return _moves
 
-
 func get_kakugyo_moves():
 	var _moves = []
 	var directions = [Vector2(1,1), Vector2(1,-1), Vector2(-1,1), Vector2(-1, -1)]
@@ -549,7 +719,6 @@ func get_ryuuma_moves():
 	
 	return _moves
 
-
 func get_osho_moves():
 	var _moves = []
 	var directions = [Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1),Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]
@@ -562,24 +731,3 @@ func get_osho_moves():
 				_moves.append(pos)
 	
 	return _moves
-
-
-
-func is_valid_postion(pos: Vector2):
-	if pos.x >= 0 && pos.x < BOARD_SIZE && pos.y >= 0 && pos.y < BOARD_SIZE:
-		return true
-	else:
-		return false
-
-func is_empty(pos: Vector2):
-	if board[pos.x][pos.y] == 0:
-		return true
-	else:
-		return false
-
-func is_enemy(pos: Vector2):
-	if sente && board[pos.x][pos.y] < 0 || !sente && board[pos.x][pos.y] > 0:
-		enemy_pos.append(pos)
-		return true
-	else:
-		return false
