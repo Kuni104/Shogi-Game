@@ -43,12 +43,17 @@ const PIECE_MOVE_ENEMY_OPACITY_25 = preload("res://assets/piece_move_enemy_opaci
 const GOTE_TURN = preload("res://assets/gote.png")
 const SENTE_TURN = preload("res://assets/sente.png")
 
+
+@onready var promote_panel: PanelContainer = $Control/PromotePanel
+@onready var yes_button: Button = $Control/PromotePanel/VBoxContainer/HBoxContainer/YesButton
+@onready var no_button: Button = $Control/PromotePanel/VBoxContainer/HBoxContainer/NoButton
 @onready var pieces: Node2D = $Pieces
 @onready var turn: Sprite2D = $Turn
 @onready var dots: Node2D = $Dots
 @onready var timer: Timer = $Timer
 
 var board: Array 
+var isShowingPanel: bool = false
 var sente: bool = true
 var state: bool = false
 var moves = []
@@ -101,57 +106,57 @@ func _on_timer_timeout() -> void:
 func _input(event: InputEvent) -> void:
 	#if event.is_action_pressed("change_turn"):
 		#sente = !sente
-	
-	if event is InputEventMouseButton and event.is_pressed():
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			var checkMousePos = mouse_pos()
-			if checkMousePos == "isOut": 
-				return
-			elif checkMousePos == "senteBoard":
-				print("Sente Board")
-				
-				var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
-				var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
-				
-				print(str(yCord) + ", " + str(xCord))
-				
-				if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
-					selected_piece = Vector2(yCord,xCord)
-					print("Selected Piece Index: " + str(board[yCord][xCord]))
-					show_drop_options()
-					state = true
-				elif state: 
-					set_move(yCord,xCord)
-				
-			elif checkMousePos == "goteBoard":
-				print("Gote Board")
-				
-				var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
-				var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
-				
-				print(str(yCord) + ", " + str(xCord))
-				
-				if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
-					selected_piece = Vector2(yCord,xCord)
-					print("Selected Piece Index: " + str(board[yCord][xCord]))
-					show_drop_options()
-					state = true
-				elif state: 
-					set_move(yCord,xCord)
-				
-			elif checkMousePos == "mainBoard":
-				
-				var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
-				var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
-				
-				print(str(yCord) + ", " + str(xCord))
-				
-				if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
-					selected_piece = Vector2(yCord,xCord)
-					show_options()
-					state = true
-				elif state: 
-					set_move(yCord,xCord)
+	if !isShowingPanel:
+		if event is InputEventMouseButton and event.is_pressed():
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				var checkMousePos = mouse_pos()
+				if checkMousePos == "isOut": 
+					return
+				elif checkMousePos == "senteBoard":
+					print("Sente Board")
+					
+					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
+					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
+					
+					print(str(yCord) + ", " + str(xCord))
+					
+					if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+						selected_piece = Vector2(yCord,xCord)
+						print("Selected Piece Index: " + str(board[yCord][xCord]))
+						show_drop_options()
+						state = true
+					elif state: 
+						set_move(yCord,xCord)
+					
+				elif checkMousePos == "goteBoard":
+					print("Gote Board")
+					
+					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
+					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
+					
+					print(str(yCord) + ", " + str(xCord))
+					
+					if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+						selected_piece = Vector2(yCord,xCord)
+						print("Selected Piece Index: " + str(board[yCord][xCord]))
+						show_drop_options()
+						state = true
+					elif state: 
+						set_move(yCord,xCord)
+					
+				elif checkMousePos == "mainBoard":
+					
+					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
+					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
+					
+					print(str(yCord) + ", " + str(xCord))
+					
+					if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+						selected_piece = Vector2(yCord,xCord)
+						show_options()
+						state = true
+					elif state: 
+						set_move(yCord,xCord)
 
 func mouse_pos():
 	if get_global_mouse_position().x < 1153 && get_global_mouse_position().x > 505 && get_global_mouse_position().y < 0 && get_global_mouse_position().y > -650:
@@ -389,17 +394,21 @@ func display_taken_piece(taken_piece_index):
 
 @warning_ignore("unused_parameter")
 func sente_promoted_condition(i, pieceIndex, yCord, xCord):
-	if i.x == 8 || i.x == 7 || i.x == 6 || selected_piece.x == 8 || selected_piece.x == 7 || selected_piece.x == 6:
-		print("Sente can be promoted")
 	
 	if i.x == 8 && (pieceIndex == 1 || pieceIndex == 2 || pieceIndex == 3):
 		match pieceIndex:
 			1: pieceIndex = 11
 			2: pieceIndex = 22 
 			3: pieceIndex = 33
+		return pieceIndex
 	
 	if i.x == 7 && pieceIndex == 3:
 		pieceIndex = 33
+		return pieceIndex
+	
+	if i.x == 8 || i.x == 7 || i.x == 6 || selected_piece.x == 8 || selected_piece.x == 7 || selected_piece.x == 6:
+		print("Sente can be promoted")
+		showPromoteOptions()
 	
 	return pieceIndex
 
@@ -415,6 +424,25 @@ func gote_promoted_condition(i, pieceIndex:int, yCord, xCord):
 			-3: pieceIndex = -33
 
 	return pieceIndex
+
+func showPromoteOptions():
+	var mousePos = get_global_mouse_position() + Vector2(1, -58)
+	promote_panel.global_position = mousePos
+	promote_panel.visible = 1
+	isShowingPanel = true
+
+func _on_yes_button_pressed() -> void:
+	var pieceIndex = board[selected_piece.x][selected_piece.y]
+	print("This piece will promote!")
+	promote_panel.visible = 0
+	isShowingPanel = false
+
+func _on_no_button_pressed() -> void:
+	var pieceIndex = board[selected_piece.x][selected_piece.y]
+	print("This piece will not promote!")
+	promote_panel.visible = 0
+	isShowingPanel = false
+
 
 func is_valid_postion(pos: Vector2):
 	print(pos)
@@ -483,7 +511,6 @@ func get_drop_moves():
 					_moves.append(Vector2(i,j))
 
 	return _moves
-
 
 func get_fuhyo_moves():
 	var _moves = []
