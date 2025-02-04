@@ -414,14 +414,19 @@ func sente_promoted_condition(i, pieceIndex, yCord, xCord):
 
 @warning_ignore("unused_parameter")
 func gote_promoted_condition(i, pieceIndex:int, yCord, xCord):
-	if i.x == 0 || i.x == 1 || i.x == 2 || selected_piece.x == 0 || selected_piece.x == 1 || selected_piece.x == 2:
-		print("Gote can be promoted")
-	
 	if i.x == 0 && (pieceIndex == -1 || pieceIndex == -2 || pieceIndex == -3):
 		match pieceIndex:
 			-1: pieceIndex = -11
 			-2: pieceIndex = -22 
 			-3: pieceIndex = -33
+	
+	if i.x == 1 && pieceIndex == -3:
+		pieceIndex = -33
+		return pieceIndex
+	
+	if i.x == 0 || i.x == 1 || i.x == 2 || selected_piece.x == 0 || selected_piece.x == 1 || selected_piece.x == 2:
+		print("Gote can be promoted")
+		showPromoteOptions()
 
 	return pieceIndex
 
