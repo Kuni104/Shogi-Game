@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://b4vufa72qg0xs"]
+
+[ext_resource type="AudioStream" uid="uid://cbi82ga1t5sdg" path="res://music/Datte.mp3" id="1_tcemk"]
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D"]
+stream = ExtResource("1_tcemk")
+autoplay = true
