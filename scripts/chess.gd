@@ -502,12 +502,11 @@ func is_enemy(pos: Vector2):
 func is_checkmate(yCord, xCord):
 	tempBoard = board.duplicate()
 
-
 func get_drop_moves():
 	var _moves = []
 	var selectedPieceIndex = board[selected_piece.x][selected_piece.y]
 	var columns_has_fuhyo = []
-	var unavailDropKyoshaZone
+	var unavailDropKyoshaAndFuhyoZone
 	var unavailDropKeimaZone = []
 	
 	var fuhyoIndex
@@ -518,14 +517,14 @@ func get_drop_moves():
 		fuhyoIndex = 1
 		kyoshaIndex = 2
 		keimaIndex = 3
-		unavailDropKyoshaZone = 8
+		unavailDropKyoshaAndFuhyoZone = 8
 		unavailDropKeimaZone.append(7)
 		unavailDropKeimaZone.append(8)
 	else:
 		fuhyoIndex = -1
 		kyoshaIndex = -2
 		keimaIndex = -3
-		unavailDropKyoshaZone = 0
+		unavailDropKyoshaAndFuhyoZone = 0
 		unavailDropKeimaZone.append(1)
 		unavailDropKeimaZone.append(0)
 	
@@ -538,10 +537,10 @@ func get_drop_moves():
 		for j in range(7,16):
 			if board[i][j] == 0:
 				if selectedPieceIndex == fuhyoIndex:
-					if !columns_has_fuhyo.has(j):
+					if !columns_has_fuhyo.has(j) && i != unavailDropKyoshaAndFuhyoZone:
 						_moves.append(Vector2(i,j))
 				elif selectedPieceIndex == kyoshaIndex:
-					if i != unavailDropKyoshaZone:
+					if i != unavailDropKyoshaAndFuhyoZone:
 						_moves.append(Vector2(i,j))
 				elif selectedPieceIndex == keimaIndex:
 					if i != unavailDropKeimaZone[0] && i != unavailDropKeimaZone[1]:
