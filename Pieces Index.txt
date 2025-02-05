@@ -5,8 +5,8 @@ Gote: (Similar to black in chess)
 -3: Keima (Knight)/ -13: Promoted Keima
 -4: Ginsho (Silver General)/ -14: Promoted Silver General
 -5: Kinsho (Gold General)
--6: Kakugyo (Bishop)/ - 16: Ryuma (Promoted Bishop)
--7: Hisha (Rook)/ -17: Ryuo (Promoted Rook)
+-6: Kakugyo (Bishop)/ - 16: Ryuuma (Promoted Bishop)
+-7: Hisha (Rook)/ -17: Ryuou (Promoted Rook)
 -8: Gyokusho (King)
 --------------------------------------------------------------------
 Sente: (Similar to white in Chess)
@@ -16,8 +16,8 @@ Sente: (Similar to white in Chess)
 3: Keima (Knight)/ 13: Narikei (Promoted Keima)
 4: Ginsho (Silver General)/ 14: Narigin (Promoted Silver General)
 5: Kinsho (Gold General)
-6: Kakugyo (Bishop)/  16: Ryuma (Promoted Bishop)
-7: Hisha (Rook)/ 17: Ryuo (Promoted Rook)
+6: Kakugyo (Bishop)/  16: Ryuuma (Promoted Bishop)
+7: Hisha (Rook)/ 17: Ryuou (Promoted Rook)
 8: Osho (King)
 
 0: empty
