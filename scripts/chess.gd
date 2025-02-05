@@ -52,7 +52,8 @@ const SENTE_TURN = preload("res://assets/sente.png")
 @onready var dots: Node2D = $Dots
 @onready var timer: Timer = $Timer
 
-var board: Array 
+var board: Array
+var tempBoard: Array
 var isShowingPanel: bool = false
 var isDroppingPiece: bool = false
 var sente: bool = true
@@ -115,6 +116,8 @@ func _ready() -> void:
 	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	
+	tempBoard = board.duplicate()
 	
 	display_board()
 	
@@ -364,6 +367,8 @@ func set_move(yCord, xCord):
 			var taken_piece_index = board[yCord][xCord]
 			board[yCord][xCord] = targetPieceIndex
 			board[selected_piece.x][selected_piece.y] = 0
+			
+			tempBoard = board.duplicate()
 			
 			display_taken_piece(taken_piece_index)
 			if isDroppingPiece:
