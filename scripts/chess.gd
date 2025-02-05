@@ -54,16 +54,18 @@ const SENTE_TURN = preload("res://assets/sente.png")
 
 var board: Array
 var tempBoard: Array
+
 var isShowingPanel: bool = false
 var isDroppingPiece: bool = false
 var sente: bool = true
 var state: bool = false
-var moves = []
-var selected_piece: Vector2
 
-var promotion_pos: Vector2
+var moves = []
 var enemy_pos = []
 
+var osho_pos: Vector2
+var selected_piece: Vector2
+var promotion_pos: Vector2
 var turn_sprite_pos = Vector2(-413,269)
 
 func _ready() -> void:
@@ -119,6 +121,9 @@ func _ready() -> void:
 	
 	tempBoard = board.duplicate()
 	
+	if sente: print("Turn: Sente")
+	else: print("Turn: Sente")
+	
 	display_board()
 	
 func _on_timer_timeout() -> void:
@@ -131,6 +136,7 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.is_pressed():
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				var checkMousePos = mouse_pos()
+				
 				if checkMousePos == "isOut": 
 					return
 				elif checkMousePos == "senteBoard":
@@ -140,11 +146,11 @@ func _input(event: InputEvent) -> void:
 					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
 					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
 					
-					print(str(yCord) + ", " + str(xCord))
-					
 					if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
 						selected_piece = Vector2(yCord,xCord)
-						print("Selected Piece Index: " + str(board[yCord][xCord]))
+						
+						print("Current Piece: " + get_pieces_name(board[yCord][xCord]))
+						
 						show_drop_options()
 						state = true
 					elif state: 
@@ -157,11 +163,11 @@ func _input(event: InputEvent) -> void:
 					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
 					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
 					
-					print(str(yCord) + ", " + str(xCord))
-					
 					if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
 						selected_piece = Vector2(yCord,xCord)
-						print("Selected Piece Index: " + str(board[yCord][xCord]))
+						
+						print("Current Piece: " + get_pieces_name(board[yCord][xCord]))
+						
 						show_drop_options()
 						state = true
 					elif state: 
@@ -172,10 +178,12 @@ func _input(event: InputEvent) -> void:
 					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
 					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
 					
-					print(str(yCord) + ", " + str(xCord))
-					
 					if !state && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
 						selected_piece = Vector2(yCord,xCord)
+						
+						print("Current Piece: " + get_pieces_name(board[yCord][xCord]))
+						print("Current Cord: " + str(yCord) + ", " + str(xCord))
+						
 						show_options()
 						state = true
 					elif state: 
@@ -190,6 +198,30 @@ func mouse_pos():
 		return "goteBoard"
 	else:
 		return "isOut"
+
+func get_pieces_name(pieceIndex):
+	var pieceName = ""
+	
+	match abs(pieceIndex):
+		1: pieceName = "Fuhyo"
+		2: pieceName = "Kyosha"
+		3: pieceName = "Keima"
+		4: pieceName = "Ginsho"
+		5: pieceName = "Kinsho"
+		6: pieceName = "Kakugyo"
+		7: pieceName = "Hisha"
+		
+		8: if pieceIndex > 0: pieceName = "Osho" 
+		else: pieceName = "Gyokusho"
+		
+		11: pieceName = "Tokin"
+		22: pieceName = "Narikyo"
+		33: pieceName = "Narikei"
+		44: pieceName = "Narigin"
+		66: pieceName = "Ryuuma"
+		77: pieceName = "Ryuou"
+	
+	return pieceName
 
 func display_board():
 	for child in pieces.get_children():
@@ -322,9 +354,11 @@ func set_move(yCord, xCord):
 		if i.x == yCord && i.y == xCord:
 			var pieceIndex = board[selected_piece.x][selected_piece.y]
 			var targetPieceIndex 
-			print("Piece Index: " + str(pieceIndex))
+			
+			print("Last Moving Piece: " + get_pieces_name(pieceIndex))
 			print("Current Cord: " + str(i.x) + ", " + str(i.y))
 			print("")
+			
 			match pieceIndex:
 				1: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
 				2: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
@@ -378,6 +412,10 @@ func set_move(yCord, xCord):
 				isDroppingPiece = !isDroppingPiece
 			
 			sente = !sente
+			
+			if sente: print("Turn: Sente")
+			else: print("Turn: Gote")
+			
 			display_board()
 			break
 	delete_dots()
@@ -385,6 +423,10 @@ func set_move(yCord, xCord):
 	
 	if (selected_piece.x != yCord || selected_piece.y != xCord) && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
 		selected_piece = Vector2(yCord, xCord)
+		
+		print("")
+		print("Current Piece: " + get_pieces_name(board[yCord][xCord]))
+		print("Current Cord: " + str(yCord) + ", " + str(xCord))
 		show_options()
 		state = true
 
@@ -480,7 +522,7 @@ func _on_no_button_pressed() -> void:
 	promotion_pos = Vector2.ZERO
 
 func is_valid_postion(pos: Vector2):
-	print(pos)
+	#print(pos)
 	if pos.x >= 0 && pos.x < 9 && pos.y >= 7 && pos.y < 16:
 		return true
 	else:
