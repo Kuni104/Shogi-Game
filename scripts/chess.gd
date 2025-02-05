@@ -364,13 +364,16 @@ func set_move(yCord, xCord):
 					print("Gote Win!")
 					timer.start()
 			
-			var taken_piece_index = board[yCord][xCord]
+			var takenPieceIndex = board[yCord][xCord]
+			
 			board[yCord][xCord] = targetPieceIndex
 			board[selected_piece.x][selected_piece.y] = 0
 			
+			is_checkmate(yCord, xCord)
+			
 			tempBoard = board.duplicate()
 			
-			display_taken_piece(taken_piece_index)
+			display_taken_piece(takenPieceIndex)
 			if isDroppingPiece:
 				isDroppingPiece = !isDroppingPiece
 			
@@ -379,6 +382,7 @@ func set_move(yCord, xCord):
 			break
 	delete_dots()
 	state = false
+	
 	if (selected_piece.x != yCord || selected_piece.y != xCord) && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
 		selected_piece = Vector2(yCord, xCord)
 		show_options()
@@ -494,6 +498,10 @@ func is_enemy(pos: Vector2):
 		return true
 	else:
 		return false
+
+func is_checkmate(yCord, xCord):
+	tempBoard = board.duplicate()
+
 
 func get_drop_moves():
 	var _moves = []
