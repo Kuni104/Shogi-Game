@@ -54,49 +54,67 @@ const SENTE_TURN = preload("res://assets/sente.png")
 
 var board: Array 
 var isShowingPanel: bool = false
+var isDroppingPiece: bool = false
 var sente: bool = true
 var state: bool = false
 var moves = []
 var selected_piece: Vector2
 
+var promotion_pos: Vector2
 var enemy_pos = []
 
 var turn_sprite_pos = Vector2(-413,269)
 
 func _ready() -> void:
-	board.append([0,0,0,0,0,0,0,2,3,4,5,8,5,4,3,2,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,6,0,0,0,0,0,7,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,-7,0,0,0,0,0,-6,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,-2,-3,-4,-5,-8,-5,-4,-3,-2,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,2,3,4,5,8,5,4,3,2,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,6,0,0,0,0,0,7,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,-7,0,0,0,0,0,-6,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,-2,-3,-4,-5,-8,-5,-4,-3,-2,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 	
-	#board.append([2,3,4,5,8,5,4,3,2])
-	#board.append([0,6,0,0,0,0,0,7,0,])
-	#board.append([1,1,1,1,1,1,1,1,1])
-	#board.append([0,0,0,0,0,0,0,0,0])
-	#board.append([0,0,0,0,0,0,0,0,0])
-	#board.append([0,0,0,0,0,0,0,0,0])
-	#board.append([-1,-1,-1,-1,-1,-1,-1,-1,-1])
-	#board.append([0,-7,0,0,0,0,0,-6,0])
-	#board.append([-2,-3,-4,-5,-8,-5,-4,-3,-2])
+	#Check checkmate board
+	############# 				1,2,3,4,5,6,7,8,9
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) #A
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) #B
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) #C
+	board.append([0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]) #D
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]) #E
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) #F
+	board.append([0,0,0,0,0,0,0,0,0,5,7,-8,0,0,0,0,0,0,0,0,0,0,0]) #G
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,5,6,0,0,0,0,0,0,0,0,0]) #H
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,0,0,0]) #I
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+	board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 	
 	display_board()
 	
@@ -115,6 +133,7 @@ func _input(event: InputEvent) -> void:
 				elif checkMousePos == "senteBoard":
 					print("Sente Board")
 					
+					isDroppingPiece = true
 					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
 					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
 					
@@ -131,6 +150,7 @@ func _input(event: InputEvent) -> void:
 				elif checkMousePos == "goteBoard":
 					print("Gote Board")
 					
+					isDroppingPiece = true
 					var xCord = snapped(get_global_mouse_position().x, 0) / CELL_WIDTH
 					var yCord = abs(snapped(get_global_mouse_position().y, 0)) / CELL_WIDTH
 					
@@ -346,6 +366,8 @@ func set_move(yCord, xCord):
 			board[selected_piece.x][selected_piece.y] = 0
 			
 			display_taken_piece(taken_piece_index)
+			if isDroppingPiece:
+				isDroppingPiece = !isDroppingPiece
 			
 			sente = !sente
 			display_board()
@@ -392,41 +414,33 @@ func display_taken_piece(taken_piece_index):
 					
 				if isDisplay: break
 
-@warning_ignore("unused_parameter")
-func sente_promoted_condition(i, pieceIndex, yCord, xCord):
-	
-	if i.x == 8 && (pieceIndex == 1 || pieceIndex == 2 || pieceIndex == 3):
-		match pieceIndex:
-			1: pieceIndex = 11
-			2: pieceIndex = 22 
-			3: pieceIndex = 33
-		return pieceIndex
-	
-	if i.x == 7 && pieceIndex == 3:
-		pieceIndex = 33
-		return pieceIndex
-	
-	if i.x == 8 || i.x == 7 || i.x == 6 || selected_piece.x == 8 || selected_piece.x == 7 || selected_piece.x == 6:
-		print("Sente can be promoted")
-		showPromoteOptions()
+func sente_promoted_condition(i, pieceIndex: int, yCord, xCord):
+	if !isDroppingPiece:
+		if i.x == 8 && (pieceIndex == 1 || pieceIndex == 2 || pieceIndex == 3):
+			pieceIndex = pieceIndex * 11
+		
+		elif i.x == 7 && pieceIndex == 3:
+			pieceIndex = 33
+			
+		elif i.x == 8 || i.x == 7 || i.x == 6 || selected_piece.x == 8 || selected_piece.x == 7 || selected_piece.x == 6:
+			print("Sente can be promoted")
+			promotion_pos = Vector2(xCord,yCord)
+			showPromoteOptions()
 	
 	return pieceIndex
 
-@warning_ignore("unused_parameter")
-func gote_promoted_condition(i, pieceIndex:int, yCord, xCord):
-	if i.x == 0 && (pieceIndex == -1 || pieceIndex == -2 || pieceIndex == -3):
-		match pieceIndex:
-			-1: pieceIndex = -11
-			-2: pieceIndex = -22 
-			-3: pieceIndex = -33
-	
-	if i.x == 1 && pieceIndex == -3:
-		pieceIndex = -33
-		return pieceIndex
-	
-	if i.x == 0 || i.x == 1 || i.x == 2 || selected_piece.x == 0 || selected_piece.x == 1 || selected_piece.x == 2:
-		print("Gote can be promoted")
-		showPromoteOptions()
+func gote_promoted_condition(i, pieceIndex: int, yCord, xCord):
+	if !isDroppingPiece:
+		if i.x == 0 && (pieceIndex == -1 || pieceIndex == -2 || pieceIndex == -3):
+			pieceIndex = pieceIndex * 11
+		
+		elif i.x == 1 && pieceIndex == -3:
+			pieceIndex = -33
+		
+		elif i.x == 0 || i.x == 1 || i.x == 2 || selected_piece.x == 0 || selected_piece.x == 1 || selected_piece.x == 2:
+			print("Gote can be promoted")
+			promotion_pos = Vector2(xCord,yCord)
+			showPromoteOptions()
 
 	return pieceIndex
 
@@ -437,17 +451,24 @@ func showPromoteOptions():
 	isShowingPanel = true
 
 func _on_yes_button_pressed() -> void:
-	var pieceIndex = board[selected_piece.x][selected_piece.y]
+	var pieceIndex = board[promotion_pos.y][promotion_pos.x]
 	print("This piece will promote!")
+	print("Promote At: " + str(promotion_pos))
+	print("Piece Index: " + str(pieceIndex))
+	board[promotion_pos.y][promotion_pos.x] = pieceIndex * 11
+	print("Promoted Piece Index:" + str(board[promotion_pos.y][promotion_pos.x]))
 	promote_panel.visible = 0
 	isShowingPanel = false
+	promotion_pos = Vector2.ZERO
+	display_board()
 
 func _on_no_button_pressed() -> void:
-	var pieceIndex = board[selected_piece.x][selected_piece.y]
+	var pieceIndex = board[promotion_pos.y][promotion_pos.x]
 	print("This piece will not promote!")
+	print("Piece Index: " + str(pieceIndex))
 	promote_panel.visible = 0
 	isShowingPanel = false
-
+	promotion_pos = Vector2.ZERO
 
 func is_valid_postion(pos: Vector2):
 	print(pos)
