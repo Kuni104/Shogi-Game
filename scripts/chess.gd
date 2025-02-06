@@ -62,8 +62,11 @@ var state: bool = false
 
 var moves = []
 var enemy_pos = []
+var current_sente_pieces = [1,1,1,1,1,1,1,1,1,2,2,3,3,4,4,5,5,6,7,8]
+var current_gote_pieces = [-1,-1,-1,-1,-1,-1,-1,-1,-1,-2,-2,-3,-3,-4,-4,-5,-5,-6,-7,-8]
 
 var osho_pos: Vector2
+var gyokusho_pos: Vector2
 var selected_piece: Vector2
 var promotion_pos: Vector2
 var turn_sprite_pos = Vector2(-413,269)
@@ -121,8 +124,11 @@ func _ready() -> void:
 	
 	tempBoard = board.duplicate()
 	
+	osho_pos = find_index_in_array(8,board)
+	gyokusho_pos = find_index_in_array(-8,board)
+	
 	if sente: print("Turn: Sente")
-	else: print("Turn: Sente")
+	else: print("Turn: Gote")
 	
 	display_board()
 	
@@ -182,7 +188,7 @@ func _input(event: InputEvent) -> void:
 						selected_piece = Vector2(yCord,xCord)
 						
 						print("Current Piece: " + get_pieces_name(board[yCord][xCord]))
-						print("Current Cord: " + str(yCord) + ", " + str(xCord))
+						print("Current Cord: " + str(xCord) + "(x), " + str(yCord)+"(y)")
 						
 						show_options()
 						state = true
@@ -198,30 +204,6 @@ func mouse_pos():
 		return "goteBoard"
 	else:
 		return "isOut"
-
-func get_pieces_name(pieceIndex):
-	var pieceName = ""
-	
-	match abs(pieceIndex):
-		1: pieceName = "Fuhyo"
-		2: pieceName = "Kyosha"
-		3: pieceName = "Keima"
-		4: pieceName = "Ginsho"
-		5: pieceName = "Kinsho"
-		6: pieceName = "Kakugyo"
-		7: pieceName = "Hisha"
-		
-		8: if pieceIndex > 0: pieceName = "Osho" 
-		else: pieceName = "Gyokusho"
-		
-		11: pieceName = "Tokin"
-		22: pieceName = "Narikyo"
-		33: pieceName = "Narikei"
-		44: pieceName = "Narigin"
-		66: pieceName = "Ryuuma"
-		77: pieceName = "Ryuou"
-	
-	return pieceName
 
 func display_board():
 	for child in pieces.get_children():
@@ -350,94 +332,123 @@ func delete_dots():
 		child.queue_free()
 
 func set_move(yCord, xCord):
-	for i in moves:
-		if i.x == yCord && i.y == xCord:
-			var pieceIndex = board[selected_piece.x][selected_piece.y]
-			var targetPieceIndex 
-			
-			print("Last Moving Piece: " + get_pieces_name(pieceIndex))
-			print("Current Cord: " + str(i.x) + ", " + str(i.y))
-			print("")
-			
-			match pieceIndex:
-				1: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
-				2: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
-				3: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
-				4: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
-				6: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
-				7: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
-				5: targetPieceIndex = 5
-				8: targetPieceIndex = 8
-				11: targetPieceIndex = 11
-				22: targetPieceIndex = 22
-				33: targetPieceIndex = 33
-				44: targetPieceIndex = 44
-				66: targetPieceIndex = 66
-				77: targetPieceIndex = 77
-#-----------------------------------------------------------------------------#
-				-1: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
-				-2: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
-				-3: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
-				-4: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
-				-6: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
-				-7: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
-				-5: targetPieceIndex = -5
-				-8: targetPieceIndex = -8
-				-11: targetPieceIndex = -11
-				-22: targetPieceIndex = -22
-				-33: targetPieceIndex = -33
-				-44: targetPieceIndex = -44
-				-66: targetPieceIndex = -66
-				-77: targetPieceIndex = -77
-			
-			if abs(board[yCord][xCord]) == 8:
-				if sente:
-					print("Sente Win!")
-					timer.start()
-				else:
-					print("Gote Win!")
-					timer.start()
-			
-			var takenPieceIndex = board[yCord][xCord]
-			
-			board[yCord][xCord] = targetPieceIndex
-			board[selected_piece.x][selected_piece.y] = 0
-			
-			is_checkmate(yCord, xCord)
-			
-			tempBoard = board.duplicate()
-			
-			display_taken_piece(takenPieceIndex)
-			if isDroppingPiece:
-				isDroppingPiece = !isDroppingPiece
-			
-			sente = !sente
-			
-			if sente: print("Turn: Sente")
-			else: print("Turn: Gote")
-			
-			display_board()
-			break
-	delete_dots()
-	state = false
 	
 	if (selected_piece.x != yCord || selected_piece.y != xCord) && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
+		delete_dots()
 		selected_piece = Vector2(yCord, xCord)
-		
 		print("")
 		print("Current Piece: " + get_pieces_name(board[yCord][xCord]))
 		print("Current Cord: " + str(yCord) + ", " + str(xCord))
 		show_options()
 		state = true
-
-func display_taken_piece(taken_piece_index):
-	
-	if taken_piece_index > 10 || taken_piece_index <-10:
-		taken_piece_index = taken_piece_index / (-11)
 	else:
-		taken_piece_index = -1 * taken_piece_index
+		for i in moves:
+			if i.x == yCord && i.y == xCord:
+				var pieceIndex = board[selected_piece.x][selected_piece.y]
+				var targetPieceIndex 
+				
+				print("Last Moving Piece: " + get_pieces_name(pieceIndex))
+				print("Current Cord: " + str(i.y) + "(x), " + str(i.x)+"(y)")
+				print("")
+				
+				match pieceIndex:
+					1: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
+					2: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
+					3: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
+					4: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
+					6: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
+					7: targetPieceIndex = sente_promoted_condition(i, pieceIndex, yCord, xCord)
+					5: targetPieceIndex = 5
+					8: targetPieceIndex = 8
+					11: targetPieceIndex = 11
+					22: targetPieceIndex = 22
+					33: targetPieceIndex = 33
+					44: targetPieceIndex = 44
+					66: targetPieceIndex = 66
+					77: targetPieceIndex = 77
+	#-----------------------------------------------------------------------------#
+					-1: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
+					-2: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
+					-3: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
+					-4: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
+					-6: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
+					-7: targetPieceIndex = gote_promoted_condition(i, pieceIndex, yCord, xCord)
+					-5: targetPieceIndex = -5
+					-8: targetPieceIndex = -8
+					-11: targetPieceIndex = -11
+					-22: targetPieceIndex = -22
+					-33: targetPieceIndex = -33
+					-44: targetPieceIndex = -44
+					-66: targetPieceIndex = -66
+					-77: targetPieceIndex = -77
+				
+				if abs(board[yCord][xCord]) == 8:
+					if sente:
+						print("Sente Win!")
+						timer.start()
+					else:
+						print("Gote Win!")
+						timer.start()
+				
+				if abs(targetPieceIndex) == 8:
+					osho_pos = find_index_in_array(8,board)
+					gyokusho_pos = find_index_in_array(-8,board)
+				
+				var takenPieceIndex = board[yCord][xCord]
+				
+				board[yCord][xCord] = targetPieceIndex
+				board[selected_piece.x][selected_piece.y] = 0
+				
+				is_checkmate(yCord, xCord)
+				
+				tempBoard = board.duplicate()
+				
+				display_taken_piece(takenPieceIndex)
+				if isDroppingPiece:
+					isDroppingPiece = !isDroppingPiece
+				
+				sente = !sente
+				
+				#if !isDroppingPiece:
+					#sente = !sente
+				
+				if sente: print("Turn: Sente")
+				else: print("Turn: Gote")
+				
+				display_board()
+				break
+		delete_dots()
+		state = false
+		
+		#if !isShowingPanel:
+			#delete_dots()
+			#state = false
+		
+
+func update_pieces_state(pieceIndex):
+	if pieceIndex == 0:
+		pass
+	else:
+		if pieceIndex > 0:
+			if pieceIndex < 10:
+				#current_sente_pieces.erase(pieceIndex)
+				pass
+			else:
+				pass
+		else:
+			if pieceIndex > -10:
+				pass
+			else:
+				pass
+
+func display_taken_piece(takenPieceIndex):
 	
-	if !taken_piece_index == 0:
+	if takenPieceIndex > 10 || takenPieceIndex <-10:
+		takenPieceIndex = takenPieceIndex / (-11)
+	else:
+		takenPieceIndex = -1 * takenPieceIndex
+	
+	if !takenPieceIndex == 0:
 		if sente:
 			
 			var isDisplay = false
@@ -445,7 +456,7 @@ func display_taken_piece(taken_piece_index):
 			for i in range (2, -1, -1):
 				for j in range(17,23):
 					if board[i][j] == 0:
-						board[i][j] = taken_piece_index
+						board[i][j] = takenPieceIndex
 						isDisplay = true
 						
 					if isDisplay: break
@@ -458,7 +469,7 @@ func display_taken_piece(taken_piece_index):
 			for i in range (6, 9):
 				for j in range(5, -1, -1):
 					if board[i][j] == 0:
-						board[i][j] = taken_piece_index
+						board[i][j] = takenPieceIndex
 						isDisplay = true
 						
 					if isDisplay: break
@@ -506,8 +517,11 @@ func _on_yes_button_pressed() -> void:
 	print("This piece will promote!")
 	print("Promote At: " + str(promotion_pos))
 	print("Piece Index: " + str(pieceIndex))
+	
 	board[promotion_pos.y][promotion_pos.x] = pieceIndex * 11
+	
 	print("Promoted Piece Index:" + str(board[promotion_pos.y][promotion_pos.x]))
+	
 	promote_panel.visible = 0
 	isShowingPanel = false
 	promotion_pos = Vector2.ZERO
@@ -517,9 +531,11 @@ func _on_no_button_pressed() -> void:
 	var pieceIndex = board[promotion_pos.y][promotion_pos.x]
 	print("This piece will not promote!")
 	print("Piece Index: " + str(pieceIndex))
+	
 	promote_panel.visible = 0
 	isShowingPanel = false
 	promotion_pos = Vector2.ZERO
+	display_board()
 
 func is_valid_postion(pos: Vector2):
 	#print(pos)
@@ -541,8 +557,24 @@ func is_enemy(pos: Vector2):
 	else:
 		return false
 
-func is_checkmate(yCord, xCord):
+func is_checkmate(_yCord, _xCord):
 	tempBoard = board.duplicate()
+	
+	var _moves = []
+	var directions = [Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1),Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]
+
+	for i in directions:
+		var pos = osho_pos + i
+		if  is_valid_postion(pos):
+			if is_empty(pos): 
+				_moves.append(pos)
+			elif is_enemy(pos):
+				_moves.append(pos)
+	
+	for i in _moves:
+		pass
+		#print(str(i))
+		
 
 func get_drop_moves():
 	var _moves = []
@@ -838,3 +870,33 @@ func get_osho_moves():
 				_moves.append(pos)
 	
 	return _moves
+
+func get_pieces_name(pieceIndex):
+	var pieceName = ""
+	
+	match abs(pieceIndex):
+		1: pieceName = "Fuhyo"
+		2: pieceName = "Kyosha"
+		3: pieceName = "Keima"
+		4: pieceName = "Ginsho"
+		5: pieceName = "Kinsho"
+		6: pieceName = "Kakugyo"
+		7: pieceName = "Hisha"
+		
+		8: if pieceIndex > 0: pieceName = "Osho" 
+		else: pieceName = "Gyokusho"
+		
+		11: pieceName = "Tokin"
+		22: pieceName = "Narikyo"
+		33: pieceName = "Narikei"
+		44: pieceName = "Narigin"
+		66: pieceName = "Ryuuma"
+		77: pieceName = "Ryuou"
+	
+	return pieceName
+
+func find_index_in_array(Index, aArray: Array):
+	for y in range(aArray.size()):
+		for x in range(aArray.size()):
+			if aArray[y][x] == Index: 
+				return Vector2(y,x)
