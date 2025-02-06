@@ -331,8 +331,7 @@ func delete_dots():
 	for child in dots.get_children():
 		child.queue_free()
 
-func set_move(yCord, xCord):
-	
+func set_move(yCord, xCord):	
 	if (selected_piece.x != yCord || selected_piece.y != xCord) && (sente && board[yCord][xCord] > 0 || !sente && board[yCord][xCord] < 0):
 		delete_dots()
 		selected_piece = Vector2(yCord, xCord)
@@ -423,7 +422,6 @@ func set_move(yCord, xCord):
 		#if !isShowingPanel:
 			#delete_dots()
 			#state = false
-		
 
 func update_pieces_state(pieceIndex):
 	if pieceIndex == 0:
