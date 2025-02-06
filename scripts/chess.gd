@@ -402,7 +402,9 @@ func set_move(yCord, xCord):
 				
 				tempBoard = board.duplicate()
 				
+				update_pieces_state(takenPieceIndex, "taken")
 				display_taken_piece(takenPieceIndex)
+				
 				if isDroppingPiece:
 					isDroppingPiece = !isDroppingPiece
 				
@@ -422,22 +424,24 @@ func set_move(yCord, xCord):
 		#if !isShowingPanel:
 			#delete_dots()
 			#state = false
+	print(str(current_sente_pieces))
+	print(str(current_gote_pieces))
 
-func update_pieces_state(pieceIndex):
+func update_pieces_state(pieceIndex, condition):
 	if pieceIndex == 0:
 		pass
-	else:
+	elif condition == "taken":
 		if pieceIndex > 0:
-			if pieceIndex < 10:
-				#current_sente_pieces.erase(pieceIndex)
-				pass
-			else:
-				pass
+				current_sente_pieces.erase(pieceIndex)
 		else:
-			if pieceIndex > -10:
-				pass
-			else:
-				pass
+				current_gote_pieces.erase(pieceIndex)
+	elif condition == "promoted":
+		if pieceIndex > 0:
+			current_sente_pieces.append(pieceIndex)
+			current_sente_pieces.erase(pieceIndex/11)
+		else:
+			current_gote_pieces.append(pieceIndex)
+			current_gote_pieces.erase(pieceIndex/11)
 
 func display_taken_piece(takenPieceIndex):
 	
@@ -478,9 +482,11 @@ func sente_promoted_condition(i, pieceIndex: int, yCord, xCord):
 	if !isDroppingPiece:
 		if i.x == 8 && (pieceIndex == 1 || pieceIndex == 2 || pieceIndex == 3):
 			pieceIndex = pieceIndex * 11
+			update_pieces_state(pieceIndex, "promoted")
 		
 		elif i.x == 7 && pieceIndex == 3:
 			pieceIndex = 33
+			update_pieces_state(pieceIndex, "promoted")
 			
 		elif i.x == 8 || i.x == 7 || i.x == 6 || selected_piece.x == 8 || selected_piece.x == 7 || selected_piece.x == 6:
 			print("Sente can be promoted")
@@ -512,13 +518,16 @@ func showPromoteOptions():
 
 func _on_yes_button_pressed() -> void:
 	var pieceIndex = board[promotion_pos.y][promotion_pos.x]
+	board[promotion_pos.y][promotion_pos.x] = pieceIndex * 11
+	
+	update_pieces_state(board[promotion_pos.y][promotion_pos.x], "promoted")
+	
 	print("This piece will promote!")
 	print("Promote At: " + str(promotion_pos))
 	print("Piece Index: " + str(pieceIndex))
-	
-	board[promotion_pos.y][promotion_pos.x] = pieceIndex * 11
-	
 	print("Promoted Piece Index:" + str(board[promotion_pos.y][promotion_pos.x]))
+	print(str(current_sente_pieces))
+	print(str(current_gote_pieces))
 	
 	promote_panel.visible = 0
 	isShowingPanel = false
@@ -573,7 +582,6 @@ func is_checkmate(_yCord, _xCord):
 		pass
 		#print(str(i))
 		
-
 func get_drop_moves():
 	var _moves = []
 	var selectedPieceIndex = board[selected_piece.x][selected_piece.y]
