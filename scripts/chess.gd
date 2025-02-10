@@ -406,7 +406,12 @@ func set_move(yCord, xCord):
 				display_taken_piece(takenPieceIndex)
 				
 				if isDroppingPiece:
+					update_pieces_state(pieceIndex, "droped")
 					isDroppingPiece = !isDroppingPiece
+				
+				print(str("Sente Pieces: " + str(current_sente_pieces)))
+				print(str("Gote Pieces: " + str(current_gote_pieces)))
+				print()
 				
 				sente = !sente
 				
@@ -424,8 +429,6 @@ func set_move(yCord, xCord):
 		#if !isShowingPanel:
 			#delete_dots()
 			#state = false
-	print(str(current_sente_pieces))
-	print(str(current_gote_pieces))
 
 func update_pieces_state(pieceIndex, condition):
 	if pieceIndex == 0:
@@ -442,6 +445,11 @@ func update_pieces_state(pieceIndex, condition):
 		else:
 			current_gote_pieces.append(pieceIndex)
 			current_gote_pieces.erase(pieceIndex/11)
+	elif condition == "droped":
+		if pieceIndex > 0:
+			current_sente_pieces.append(pieceIndex)
+		else:
+			current_gote_pieces.append(pieceIndex)
 
 func display_taken_piece(takenPieceIndex):
 	
