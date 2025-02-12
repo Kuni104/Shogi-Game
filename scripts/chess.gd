@@ -389,15 +389,19 @@ func set_move(yCord, xCord):
 						print("Gote Win!")
 						timer.start()
 				
-				if abs(targetPieceIndex) == 8:
-					osho_pos = find_index_in_array(8,board)
-					gyokusho_pos = find_index_in_array(-8,board)
-				
 				var takenPieceIndex = board[yCord][xCord]
 				
 				board[yCord][xCord] = targetPieceIndex
 				board[selected_piece.x][selected_piece.y] = 0
 				
+				if abs(targetPieceIndex) == 8:
+					osho_pos = find_index_in_array(8,board)
+					gyokusho_pos = find_index_in_array(-8,board)
+					
+					print("Osho Pos: " + str(osho_pos));
+					print("Gyokusho Pos: " + str(gyokusho_pos))
+					print()
+					
 				is_checkmate(yCord, xCord)
 				
 				tempBoard = board.duplicate()
@@ -913,4 +917,4 @@ func find_index_in_array(Index, aArray: Array):
 	for y in range(aArray.size()):
 		for x in range(aArray.size()):
 			if aArray[y][x] == Index: 
-				return Vector2(y,x)
+				return Vector2(x,y)
