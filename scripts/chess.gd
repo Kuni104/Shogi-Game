@@ -122,7 +122,13 @@ func _ready() -> void:
 	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 	#board.append([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 	
-	tempBoard = board.duplicate()
+	for x in range(23):
+		var row = []
+		for y in range(23):
+			row.append(0)
+		tempBoard.append(row);
+
+	make_temp_board()
 	
 	osho_pos = find_index_in_array(8,board)
 	gyokusho_pos = find_index_in_array(-8,board)
@@ -402,7 +408,7 @@ func set_move(yCord, xCord):
 					print("Gyokusho Pos: " + str(gyokusho_pos))
 					print()
 					
-				is_checkmate(yCord, xCord)
+				is_checkmate()
 				
 				tempBoard = board.duplicate()
 				
@@ -564,7 +570,14 @@ func is_valid_postion(pos: Vector2):
 		return false
 
 func is_empty(pos: Vector2):
+	
 	if board[pos.x][pos.y] == 0:
+		return true
+	else:
+		return false
+
+func is_empty_temp(pos: Vector2):
+	if tempBoard[pos.x][pos.y] == 0:
 		return true
 	else:
 		return false
@@ -576,8 +589,15 @@ func is_enemy(pos: Vector2):
 	else:
 		return false
 
-func is_checkmate(_yCord, _xCord):
-	tempBoard = board.duplicate()
+func is_enemy_temp(pos: Vector2):
+	if sente && tempBoard[pos.x][pos.y] < 0 || !sente && tempBoard[pos.x][pos.y] > 0:
+		enemy_pos.append(pos)
+		return true
+	else:
+		return false
+
+func is_checkmate():
+	make_temp_board()
 	
 	var _moves = []
 	var directions = [Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1),Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]
@@ -585,15 +605,18 @@ func is_checkmate(_yCord, _xCord):
 	for i in directions:
 		var pos = osho_pos + i
 		if  is_valid_postion(pos):
-			if is_empty(pos): 
-				_moves.append(pos)
-			elif is_enemy(pos):
+			if is_empty_temp(pos): _moves.append(pos)
+			elif is_enemy_temp(pos):
 				_moves.append(pos)
 	
 	for i in _moves:
-		pass
-		#print(str(i))
+		tempBoard[i.x][i.y] = 8
 		
+	for row in tempBoard:
+		print(row)
+	print()
+
+
 func get_drop_moves():
 	var _moves = []
 	var selectedPieceIndex = board[selected_piece.x][selected_piece.y]
@@ -914,7 +937,13 @@ func get_pieces_name(pieceIndex):
 	return pieceName
 
 func find_index_in_array(Index, aArray: Array):
+	
 	for y in range(aArray.size()):
 		for x in range(aArray.size()):
 			if aArray[y][x] == Index: 
-				return Vector2(x,y)
+				return Vector2(y,x)
+
+func make_temp_board():
+	for x in range(23):
+		for y in range(23):
+			tempBoard[x][y] = board[x][y]
