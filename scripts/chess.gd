@@ -410,7 +410,7 @@ func set_move(yCord, xCord):
 					
 				is_checkmate()
 				
-				tempBoard = board.duplicate()
+				make_temp_board()
 				
 				update_pieces_state(takenPieceIndex, "taken")
 				display_taken_piece(takenPieceIndex)
@@ -602,20 +602,34 @@ func is_checkmate():
 	var _moves = []
 	var directions = [Vector2(1,0),Vector2(-1,0),Vector2(0,1),Vector2(0,-1),Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]
 
-	for i in directions:
-		var pos = osho_pos + i
-		if  is_valid_postion(pos):
-			if is_empty_temp(pos): _moves.append(pos)
-			elif is_enemy_temp(pos):
-				_moves.append(pos)
-	
-	for i in _moves:
-		tempBoard[i.x][i.y] = 8
+	if(sente):
+		for i in directions:
+			var pos = osho_pos + i
+			if  is_valid_postion(pos):
+				if is_empty_temp(pos): _moves.append(pos)
+				elif is_enemy_temp(pos):
+					_moves.append(pos)
 		
-	for row in tempBoard:
-		print(row)
-	print()
-
+		for i in _moves:
+			tempBoard[i.x][i.y] = 8
+			
+		for row in tempBoard:
+			print(row)
+		print()
+	elif(!sente):
+		for i in directions:
+			var pos = gyokusho_pos + i
+			if  is_valid_postion(pos):
+				if is_empty_temp(pos): _moves.append(pos)
+				elif is_enemy_temp(pos):
+					_moves.append(pos)
+		
+		for i in _moves:
+			tempBoard[i.x][i.y] = 8
+			
+		for row in tempBoard:
+			print(row)
+		print()
 
 func get_drop_moves():
 	var _moves = []
