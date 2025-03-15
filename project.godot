@@ -17,7 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Datte="*res://scenes/datte.tscn"
+Datte="res://scenes/datte.tscn"
 
 [display]
 
